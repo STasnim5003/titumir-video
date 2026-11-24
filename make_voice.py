@@ -5,14 +5,14 @@ from pathlib import Path
 import edge_tts
 
 VOICE = "bn-BD-NabanitaNeural"
-RATE = "+20%"  # target: total 75-90 seconds. Slower = "+15%", faster = "+25%"
+RATE = "+20%"  # target: total 75-90 seconds
 
 OUT_DIR = Path("public/voice")
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 BN = r"[\u0980-\u09FF]"  # any Bengali letter
 
-# Spelling fixes for the VOICE only (from your earlier tests).
+# Spelling fixes for the VOICE only. The words on screen stay the same.
 FIXES = [
     ("সাল", "শাল"),
     (rf"শতাংশ(?!{BN})", "শতাংশো"),
@@ -22,17 +22,35 @@ FIXES = [
     ("ঝুঁকিতে", "ঝুকিতে"),
     ("বিনিয়োগ", "বিনিওগ"),
     (rf"সিদ্ধান্ত(?!{BN})", "শিদ্ধান্তো"),
+    # picked from your last listening test
+    (rf"(?<!{BN})অসম(?!{BN})", "অশম"),
+    (rf"(?<!{BN})পড়ল(?!{BN})", "পড়লো"),
+    (rf"(?<!{BN})নিল(?!{BN})", "নিলো"),
+    (rf"আসছিল(?!{BN})", "আসছিলো"),
+    (rf"(?<!{BN})এল(?!{BN})", "এইলো"),
+    ("সামরিকভাবে", "সামোরিকভাবে"),
+    ("বিস্মৃত", "বিশ্মৃত"),
+    ("আড়ালে", "আরালে"),
 ]
+
+# Words where ড় and য় must be sent as ONE letter (not two parts)
+ONE_PIECE_WORDS = ["সৈয়দ"]
 
 
 def nfc(text):
     return unicodedata.normalize("NFC", text)
 
 
+def one_piece(text):
+    return text.replace("\u09a1\u09bc", "\u09dc").replace("\u09af\u09bc", "\u09df")
+
+
 def fix_for_voice(text):
     text = nfc(text.strip())
     for pattern, replacement in FIXES:
         text = re.sub(nfc(pattern), nfc(replacement), text)
+    for word in ONE_PIECE_WORDS:
+        text = text.replace(nfc(word), one_piece(nfc(word)))
     return text
 
 
