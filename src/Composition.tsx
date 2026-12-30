@@ -669,7 +669,7 @@ export const MyComponent: React.FC<Props> = ({ durations }) => {
     frames.slice(0, i).reduce((sum, f) => sum + f, 0),
   );
   return (
-    <AbsoluteFill style={{ backgroundColor: "black", fontFamily }} from={1605}>
+    <AbsoluteFill style={{ backgroundColor: "black", fontFamily }}>
       {SCENES.map((scene, index) => (
         <Sequence
           key={scene.audio}
